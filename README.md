@@ -1,53 +1,89 @@
-# API Spring Boot com Gemini
+# Sistema de chamados inteligentes
 
-API REST que recebe a descrição de um chamado e usa a API Gemini do Google para classificá-lo em um departamento e uma prioridade. O projeto usa o modelo `gemini-3.5-flash-lite` por padrão; disponibilidade e limites gratuitos dependem da região e das condições atuais do Google AI Studio.
+API REST Spring Boot para criar e gerenciar chamados. Ao criar ou editar um chamado, a API usa o Gemini para classificar automaticamente o departamento e a prioridade e salva os dados no PostgreSQL.
 
 ## Requisitos
 
 - Java 17 ou superior
 - Maven 3.6 ou superior
-- Uma chave da API Gemini criada no [Google AI Studio](https://aistudio.google.com/apikey)
+- PostgreSQL
+- Uma chave Gemini do [Google AI Studio](https://aistudio.google.com/apikey)
 
-## Configuração e execução
+## Banco de dados
 
-Configure a chave como variável de ambiente; não a coloque no código-fonte:
+Crie o banco antes de iniciar a aplicação:
+
+```sql
+CREATE DATABASE chamados;
+```
+
+Por padrão, a aplicação conecta em `localhost:5432` com usuário e senha `postgres`. Configure outras credenciais por variáveis de ambiente no PowerShell:
 
 ```powershell
-$env:GEMINI_API_KEY="sua-chave"
+$env:DATABASE_URL = "jdbc:postgresql://localhost:5432/chamados"
+$env:DATABASE_USERNAME = "postgres"
+$env:DATABASE_PASSWORD = "sua-senha"
+$env:GEMINI_API_KEY = "sua-chave-gemini"
 mvn spring-boot:run
 ```
 
-Opcionalmente, escolha outro modelo com `GEMINI_MODEL`. A aplicação inicia na porta `8080`; para alterar, defina `PORT`.
+O Hibernate cria e atualiza a tabela `tickets` automaticamente (`spring.jpa.hibernate.ddl-auto=update`). O modelo Gemini padrão é `gemini-3.5-flash-lite`; para alterar, defina `GEMINI_MODEL`.
 
-## Endpoint
+## Chamados
+
+### Criar chamado
+
+`POST /api/tickets`
+
+```json
+{
+  "title": "Computador não liga",
+  "description": "Meu computador não liga e não consigo trabalhar."
+}
+```
+
+A resposta inclui o ID, departamento, prioridade, status inicial (`ABERTO`) e datas de criação e atualização.
+
+### Listar chamados
+
+`GET /api/tickets`
+
+### Buscar um chamado
+
+`GET /api/tickets/{id}`
+
+### Editar chamado
+
+`PUT /api/tickets/{id}`
+
+Recebe `title` e `description`; departamento e prioridade são classificados novamente pelo Gemini.
+
+### Atualizar status
+
+`PATCH /api/tickets/{id}/status`
+
+```json
+{
+  "status": "EM_ANDAMENTO"
+}
+```
+
+Status aceitos: `ABERTO`, `EM_ANDAMENTO`, `RESOLVIDO` e `CANCELADO`.
+
+### Excluir chamado
+
+`DELETE /api/tickets/{id}`
+
+Retorna `204 No Content` quando excluído.
+
+## Classificação isolada
 
 `POST /api/gemini/classify`
 
-Requisição:
-
 ```json
 {
-  "description": "Meu computador não liga desde esta manhã e não consigo trabalhar."
+  "description": "Meu computador não liga."
 }
 ```
 
-Resposta:
-
-```json
-{
-  "department": "TI",
-  "priority": "ALTA"
-}
-```
-
-O Gemini é configurado para retornar JSON estruturado. Departamentos aceitos: `TI`, `RH`, `FINANCEIRO`, `ADMINISTRATIVO`, `INFRAESTRUTURA`, `COMERCIAL` e `OUTRO`. Prioridades: `BAIXA`, `MEDIA`, `ALTA` e `CRITICA`.
-
-Exemplo de chamada:
-
-```bash
-curl -X POST http://localhost:8080/api/gemini/classify \
-  -H "Content-Type: application/json" \
-  -d "{\"description\":\"Meu computador não liga desde esta manhã.\"}"
-```
-
-Se a chave não estiver definida, a API retorna `503`. Falhas da API Gemini ou de conexão retornam `502`.
+Departamentos: `TI`, `RH`, `FINANCEIRO`, `ADMINISTRATIVO`, `INFRAESTRUTURA`, `COMERCIAL` e `OUTRO`. Prioridades: `BAIXA`, `MEDIA`, `ALTA` e `CRITICA`.

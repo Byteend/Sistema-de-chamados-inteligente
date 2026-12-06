@@ -21,9 +21,23 @@ public class GeminiController {
 
     @PostMapping("/classify")
     public TicketClassification classify(@Valid @RequestBody ClassifyRequest request) {
-        return geminiService.classify(request.description());
+        return geminiService.classify(request.getDescription());
     }
 
-    public record ClassifyRequest(@NotBlank String description) {
+    public static class ClassifyRequest {
+
+        @NotBlank
+        private String description;
+
+        public ClassifyRequest() {
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public void setDescription(String description) {
+            this.description = description;
+        }
     }
 }

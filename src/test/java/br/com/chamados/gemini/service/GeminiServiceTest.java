@@ -48,13 +48,9 @@ class GeminiServiceTest {
                         MediaType.APPLICATION_JSON
                 ));
 
-        assertEquals(
-                new TicketClassification(
-                        TicketClassification.Department.TI,
-                        TicketClassification.Priority.ALTA
-                ),
-                service.classify("Meu computador não liga")
-        );
+        TicketClassification classification = service.classify("Meu computador não liga");
+        assertEquals(TicketClassification.Department.TI, classification.getDepartment());
+        assertEquals(TicketClassification.Priority.ALTA, classification.getPriority());
         server.verify();
     }
 

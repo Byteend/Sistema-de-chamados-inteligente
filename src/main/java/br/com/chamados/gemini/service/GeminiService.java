@@ -1,11 +1,10 @@
 package br.com.chamados.gemini.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import br.com.chamados.gemini.service.TicketClassification.Department;
-import br.com.chamados.gemini.service.TicketClassification.Priority;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -92,17 +91,17 @@ public class GeminiService {
                     .retrieve()
                     .body(GeminiResponse.class);
 
-            if (response == null || response.candidates() == null || response.candidates().isEmpty()) {
+            if (response == null || response.getCandidates() == null || response.getCandidates().isEmpty()) {
                 throw new GeminiException(HttpStatus.BAD_GATEWAY, "O Gemini não retornou uma classificação.");
             }
 
-            Candidate candidate = response.candidates().get(0);
-            if (candidate.content() == null || candidate.content().parts() == null) {
+            Candidate candidate = response.getCandidates().get(0);
+            if (candidate.getContent() == null || candidate.getContent().getParts() == null) {
                 throw new GeminiException(HttpStatus.BAD_GATEWAY, "O Gemini retornou uma resposta sem conteúdo.");
             }
 
-            String json = candidate.content().parts().stream()
-                    .map(Part::text)
+            String json = candidate.getContent().getParts().stream()
+                    .map(Part::getText)
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining());
 
@@ -115,7 +114,7 @@ public class GeminiService {
                         objectMapper.readerFor(TicketClassification.class)
                                 .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                                 .readValue(json);
-                if (classification.department() == null || classification.priority() == null) {
+                if (classification.getDepartment() == null || classification.getPriority() == null) {
                     throw new GeminiException(
                             HttpStatus.BAD_GATEWAY,
                             "O Gemini retornou uma classificação incompleta."
@@ -155,25 +154,127 @@ public class GeminiService {
         }
     }
 
-    private record GeminiRequest(
-            Content systemInstruction,
-            List<Content> contents,
-            GenerationConfig generationConfig
-    ) {
+    private static class GeminiRequest {
+
+        private final Content systemInstruction;
+        private final List<Content> contents;
+        private final GenerationConfig generationConfig;
+
+        public GeminiRequest(
+                Content systemInstruction,
+                List<Content> contents,
+                GenerationConfig generationConfig
+        ) {
+            this.systemInstruction = systemInstruction;
+            this.contents = contents;
+            this.generationConfig = generationConfig;
+        }
+
+        public Content getSystemInstruction() {
+            return systemInstruction;
+        }
+
+        public List<Content> getContents() {
+            return contents;
+        }
+
+        public GenerationConfig getGenerationConfig() {
+            return generationConfig;
+        }
     }
 
-    private record GenerationConfig(String responseMimeType, Map<String, Object> responseSchema) {
+    private static class GenerationConfig {
+
+        private final String responseMimeType;
+        private final Map<String, Object> responseSchema;
+
+        public GenerationConfig(String responseMimeType, Map<String, Object> responseSchema) {
+            this.responseMimeType = responseMimeType;
+            this.responseSchema = responseSchema;
+        }
+
+        public String getResponseMimeType() {
+            return responseMimeType;
+        }
+
+        public Map<String, Object> getResponseSchema() {
+            return responseSchema;
+        }
     }
 
-    private record GeminiResponse(List<Candidate> candidates) {
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private static class GeminiResponse {
+
+        private List<Candidate> candidates;
+
+        public GeminiResponse() {
+        }
+
+        public List<Candidate> getCandidates() {
+            return candidates;
+        }
+
+        public void setCandidates(List<Candidate> candidates) {
+            this.candidates = candidates;
+        }
     }
 
-    private record Candidate(Content content) {
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private static class Candidate {
+
+        private Content content;
+
+        public Candidate() {
+        }
+
+        public Content getContent() {
+            return content;
+        }
+
+        public void setContent(Content content) {
+            this.content = content;
+        }
     }
 
-    private record Content(List<Part> parts) {
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private static class Content {
+
+        private List<Part> parts;
+
+        public Content() {
+        }
+
+        public Content(List<Part> parts) {
+            this.parts = parts;
+        }
+
+        public List<Part> getParts() {
+            return parts;
+        }
+
+        public void setParts(List<Part> parts) {
+            this.parts = parts;
+        }
     }
 
-    private record Part(String text) {
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private static class Part {
+
+        private String text;
+
+        public Part() {
+        }
+
+        public Part(String text) {
+            this.text = text;
+        }
+
+        public String getText() {
+            return text;
+        }
+
+        public void setText(String text) {
+            this.text = text;
+        }
     }
 }
