@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eef7ff">
+  <title>Chamado! | Balcão de suporte</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Chamado, início">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 34" focusable="false">
+          <path d="M5 5h30v8a5 5 0 0 0 0 10v6H5v-7a5 5 0 0 0 0-10z"></path>
+          <path d="M21 8v18"></path>
+        </svg>
+      </span>
+      <span>chamado<span class="brand-accent">!</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Navegação principal">
+      <a href="#create-panel">Abrir ticket</a>
+      <a href="#tickets-heading">Painel</a>
+    </nav>
+    <div class="connection" aria-live="polite">
+      <span id="connection-dot" class="connection-dot"></span>
+      <span id="connection-label">Conectando à API...</span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> BALCÃO DE SUPORTE</p>
+        <h1>O problema chegou.<br><span>Vamos dar um ticket pra ele.</span></h1>
+        <p class="hero-description">Abra seu chamado, acompanhe cada etapa e comemore quando estiver resolvido.</p>
+        <button id="go-to-form" class="button button-dark" type="button">
+          Abrir um ticket <span class="button-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+      <div class="hero-mascot" aria-hidden="true">
+        <span class="mascot-spark mascot-spark-one">✦</span>
+        <span class="mascot-spark mascot-spark-two">✳</span>
+        <svg class="ticket-mascot" viewBox="0 0 250 210" focusable="false">
+          <path class="mascot-ticket-shape" d="M30 22h190v45a19 19 0 0 0 0 38v83H30v-39a19 19 0 0 0 0-38z"></path>
+          <path class="mascot-perforation" d="M57 37v165"></path>
+          <circle class="mascot-eye" cx="139" cy="93" r="6"></circle>
+          <circle class="mascot-eye" cx="174" cy="93" r="6"></circle>
+          <path class="mascot-smile" d="M143 119q14 15 28 0"></path>
+          <circle class="mascot-cheek" cx="127" cy="110" r="5"></circle>
+          <circle class="mascot-cheek" cx="188" cy="110" r="5"></circle>
+          <path class="mascot-ticket-lines" d="M83 146h35M83 158h25"></path>
+        </svg>
+        <span class="mascot-caption">ticket recebido!</span>
+      </div>
+      <div class="hero-stat" aria-label="Total de chamados">
+        <span class="hero-stat-label">Tickets no balcão</span>
+        <strong id="stat-total">0</strong>
+        <span class="hero-stat-foot">e contando <span aria-hidden="true">↗</span></span>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Resumo dos chamados">
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-blue" aria-hidden="true">✉</span>
+        <div><span class="stat-label">Na fila</span><strong id="stat-open">0</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-orange" aria-hidden="true">⚙</span>
+        <div><span class="stat-label">Mãos à obra</span><strong id="stat-progress">0</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-green" aria-hidden="true">★</span>
+        <div><span class="stat-label">Resolvidos</span><strong id="stat-resolved">0</strong></div>
+      </article>
+    </section>
+
+    <div id="feedback" class="feedback" role="alert" hidden></div>
+
+    <section class="content-grid">
+      <aside class="form-panel" id="create-panel">
+        <div class="section-heading">
+          <span class="section-kicker"><span>01</span> NOVO PEDIDO</span>
+          <h2>Conta pra gente!</h2>
+          <p>O que aconteceu? Escreva do seu jeito — a gente encaminha pro time certo.</p>
+        </div>
+        <form id="create-form">
+          <label for="ticket-title">Dê um nome pro problema</label>
+          <input id="ticket-title" name="title" type="text" maxlength="160" placeholder="Ex.: O wi-fi sumiu de novo..." required>
+          <div class="field-meta"><span>Uma frase já ajuda</span><span id="title-count">0/160</span></div>
+
+          <label for="ticket-description">Mais detalhes</label>
+          <textarea id="ticket-description" name="description" rows="5" placeholder="Quando começou? O que você já tentou?" required></textarea>
+          <p class="form-hint">Pode contar tudo. Quanto mais pistas, melhor!</p>
+
+          <button id="submit-ticket" class="button button-primary button-full" type="submit">
+            <span class="button-label">Pegar meu ticket</span><span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+        <p class="ai-note"><span aria-hidden="true">✦</span> A equipe certa entra em cena automaticamente.</p>
+      </aside>
+
+      <section class="tickets-panel" aria-labelledby="tickets-heading">
+        <div class="tickets-heading-row">
+          <div class="section-heading">
+            <span class="section-kicker"><span>02</span> ACOMPANHAMENTO</span>
+            <h2 id="tickets-heading">Mural de tickets <span id="visible-count" class="heading-count">0</span></h2>
+          </div>
+          <button id="refresh-tickets" class="icon-button" type="button" aria-label="Atualizar chamados" title="Atualizar">
+            <span aria-hidden="true">↻</span>
+          </button>
+        </div>
+
+        <div class="list-tools">
+          <label class="search-box" for="ticket-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="ticket-search" type="search" placeholder="Procurar um ticket..." autocomplete="off">
+          </label>
+        </div>
+
+        <div class="filter-tabs" role="tablist" aria-label="Filtrar chamados">
+          <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-filter="TODOS">Todos</button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="ABERTO">Na fila</button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="EM_ANDAMENTO">Mãos à obra</button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="RESOLVIDO">Resolvidos</button>
+        </div>
+
+        <div id="tickets-list" class="tickets-list" aria-live="polite">
+          <div class="list-placeholder">Carregando chamados...</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="edit-dialog" class="edit-dialog">
+    <form id="edit-form" class="edit-form">
+      <div class="dialog-heading">
+        <div>
+          <span class="section-kicker">ATUALIZE A SOLICITAÇÃO</span>
+          <h2>Editar chamado</h2>
+        </div>
+        <button id="close-edit" class="icon-button" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div id="edit-feedback" class="feedback" role="alert" hidden></div>
+      <input id="edit-id" type="hidden">
+      <label for="edit-title">Título</label>
+      <input id="edit-title" type="text" maxlength="160" required>
+      <label for="edit-description">Descrição</label>
+      <textarea id="edit-description" rows="5" required></textarea>
+      <p class="form-hint">O departamento e a prioridade serão classificados novamente ao salvar.</p>
+      <div class="dialog-actions">
+        <button id="cancel-edit" class="button button-secondary" type="button">Cancelar</button>
+        <button id="save-edit" class="button button-primary" type="submit">Salvar alterações</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -11,20 +11,20 @@ API REST Spring Boot para criar e gerenciar chamados. Ao criar ou editar um cham
 
 ## Banco de dados
 
-Crie o banco antes de iniciar a aplicação:
+Por padrão, a aplicação conecta ao PostgreSQL do Supabase usando SSL. Defina a senha do banco (`DATABASE_PASSWORD`) no PowerShell antes de iniciar:
 
-```sql
-CREATE DATABASE chamados;
+```powershell
+$env:DATABASE_PASSWORD = "sua-senha-do-supabase"
+$env:GEMINI_API_KEY = "sua-chave-gemini"
+mvn spring-boot:run
 ```
 
-Por padrão, a aplicação conecta em `localhost:5432` com usuário e senha `postgres`. Configure outras credenciais por variáveis de ambiente no PowerShell:
+O usuário padrão é `postgres`. Para usar outra instância ou um PostgreSQL local, configure as variáveis:
 
 ```powershell
 $env:DATABASE_URL = "jdbc:postgresql://localhost:5432/chamados"
 $env:DATABASE_USERNAME = "postgres"
 $env:DATABASE_PASSWORD = "sua-senha"
-$env:GEMINI_API_KEY = "sua-chave-gemini"
-mvn spring-boot:run
 ```
 
 O Hibernate cria e atualiza a tabela `tickets` automaticamente (`spring.jpa.hibernate.ddl-auto=update`). O modelo Gemini padrão é `gemini-3.5-flash-lite`; para alterar, defina `GEMINI_MODEL`.
@@ -75,6 +75,12 @@ Status aceitos: `ABERTO`, `EM_ANDAMENTO`, `RESOLVIDO` e `CANCELADO`.
 `DELETE /api/tickets/{id}`
 
 Retorna `204 No Content` quando excluído.
+
+## Frontend
+
+O frontend independente fica na pasta `frontend/` e usa jQuery AJAX para consumir a API. Inicie o backend e abra `frontend/index.html` pelo VS Code Live Server, que por padrão usa `http://localhost:5500`. A interface permite criar, listar, editar, atualizar o status e excluir chamados.
+
+O controlador aceita requisições CORS de `http://localhost:5500` e `http://127.0.0.1:5500`. Se o Live Server estiver configurado para outra porta, ajuste a origem permitida em `TicketController`.
 
 ## Classificação isolada
 
