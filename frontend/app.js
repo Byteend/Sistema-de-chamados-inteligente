@@ -1,4 +1,5 @@
-const API_URL = "http://localhost:8080/api/tickets";
+const API_HOST = window.location.hostname || "localhost";
+const API_URL = `http://${API_HOST}:8080/api/tickets`;
 
 const STATUSES = ["ABERTO", "EM_ANDAMENTO", "RESOLVIDO", "CANCELADO"];
 const STATUS_LABELS = {

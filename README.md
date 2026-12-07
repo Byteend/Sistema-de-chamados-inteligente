@@ -82,6 +82,25 @@ O frontend independente fica na pasta `frontend/` e usa jQuery AJAX para consumi
 
 O controlador aceita requisições CORS de `http://localhost:5500` e `http://127.0.0.1:5500`. Se o Live Server estiver configurado para outra porta, ajuste a origem permitida em `TicketController`.
 
+## Executar com Docker
+
+O Docker Compose inicia a API e o frontend; o banco continua sendo o PostgreSQL do Supabase. Configure as credenciais localmente sem adicioná-las ao repositório:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Preencha `DATABASE_PASSWORD` e `GEMINI_API_KEY` no arquivo `.env` e então execute:
+
+```powershell
+docker compose up --build
+```
+
+Acesse o frontend em `http://localhost:5500`. A API fica disponível em `http://localhost:8080`. Para parar os containers, pressione `Ctrl+C`; para executá-los em segundo plano, use `docker compose up --build -d` e pare-os com `docker compose down`.
+
+O projeto também pode ser iniciado sem arquivo `.env`, definindo `DATABASE_PASSWORD` e `GEMINI_API_KEY` como variáveis de ambiente no PowerShell antes do comando. O `.env` está no `.gitignore` e não deve conter credenciais compartilhadas nem ser commitado.
+
 ## Classificação isolada
 
 `POST /api/gemini/classify`
